@@ -159,6 +159,10 @@ describe Kalc::Interpreter do
     it { expect(evaluate('ROUND(3.256,2)')).to eq(3.26) }
     it { expect(evaluate('ROUND(3.2,2)')).to eq(3.20) }
     it { expect(evaluate('ROUND(233.256,-2)')).to eq(200) }
+    it { expect(evaluate('ROUND(0/0, 0)').to_s).to eq('NaN') }
+    it { expect(evaluate('ROUND(1/0, 0)').to_s).to eq('Infinity') }
+    it { expect(evaluate('ROUND(-1/0, 0)').to_s).to eq('-Infinity') }
+    it { expect(evaluate('c := 0/0; ROUND(c, 0)').to_s).to eq('NaN') }
   end
 
   context 'Excel compatibility functions' do
@@ -169,6 +173,11 @@ describe Kalc::Interpreter do
     it { expect(evaluate('COUNTA(1, "", FALSE, "x")')).to eq(4) }
     it { expect(evaluate('MOD(10, 3)')).to eq(1) }
     it { expect(evaluate('QUOTIENT(-10, 3)')).to eq(-3) }
+    it { expect(evaluate('TRUNC(0/0)').to_s).to eq('NaN') }
+    it { expect(evaluate('TRUNC(1/0)').to_s).to eq('Infinity') }
+    it { expect(evaluate('QUOTIENT(0/0, 2)').to_s).to eq('NaN') }
+    it { expect(evaluate('QUOTIENT(1/0, 2)').to_s).to eq('Infinity') }
+    it { expect(evaluate('QUOTIENT(10, 1/0)')).to eq(0) }
     it { expect(evaluate('POWER(2, 5)')).to eq(32) }
     it { expect(evaluate('INT(-3.1)')).to eq(-4) }
     it { expect(evaluate('ROUNDUP(3.141, 2)')).to eq(3.15) }

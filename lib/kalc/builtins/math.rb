@@ -30,13 +30,17 @@ module Kalc
         Helpers.define_eager(env, :QUOTIENT) { |numerator, denominator| quotient(numerator, denominator) }
         Helpers.define_eager(env, :RADIANS) { |value| value * (::Math::PI / 180.0) }
         Helpers.define_eager(env, :RANDBETWEEN) { |lower, upper| random_between(lower, upper) }
-        Helpers.define_eager(env, :ROUND) { |number, digits| number.round(digits.to_i) }
+        Helpers.define_eager(env, :ROUND) do |number, digits|
+          Helpers.special_numeric?(number) ? number : number.round(digits.to_i)
+        end
         Helpers.define_eager(env, :ROUNDDOWN) { |number, digits| round_with_mode(number, digits, BigDecimal::ROUND_DOWN) }
         Helpers.define_eager(env, :ROUNDUP) { |number, digits| round_with_mode(number, digits, BigDecimal::ROUND_UP) }
         Helpers.define_eager(env, :SIGN) { |value| sign(value) }
         Helpers.define_eager(env, :SUMIF) { |range, criteria, sum_range = nil| sum_if(range, criteria, sum_range) }
         Helpers.define_eager(env, :SUM) { |*values| Helpers.scalar_values(values).reduce(:+) }
-        Helpers.define_eager(env, :TRUNC) { |value| Integer(value) }
+        Helpers.define_eager(env, :TRUNC) do |value|
+          Helpers.special_numeric?(value) ? value : Integer(value)
+        end
         Helpers.define_eager(env, :COUNTIF) { |range, criteria| count_if(range, criteria) }
         Helpers.define_eager(env, :LN) { |value| ::Math.log(value) }
 
@@ -142,6 +146,8 @@ module Kalc
       # @param denominator [Numeric]
       # @return [Integer]
       def quotient(numerator, denominator)
+        return decimal(numerator) / decimal(denominator) if Helpers.special_numeric?(numerator) || Helpers.special_numeric?(denominator)
+
         (decimal(numerator) / decimal(denominator)).truncate
       end
 
